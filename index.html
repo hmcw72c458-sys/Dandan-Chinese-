@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>蛋蛋中文 Dandan Chinese</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+
+  <!-- ===== Profile picker ===== -->
+  <section id="screen-profiles" class="screen">
+    <div class="hero">
+      <div class="hero-egg">🥚</div>
+      <h1>蛋蛋中文</h1>
+      <p class="hero-sub">Dàn dàn Zhōng wén · Dandan Chinese</p>
+      <p class="hero-tag">孵出你的小伙伴，一起学中文！<br><span>Hatch your buddy and learn Chinese together!</span></p>
+    </div>
+    <div class="card">
+      <h2>👋 选择你的档案 <span class="en">Pick your profile</span></h2>
+      <div id="profileList" class="profile-list"></div>
+      <div class="divider">新建档案 · New profile</div>
+      <label class="lbl">你的昵称 Nickname
+        <input id="newNickname" type="text" maxlength="12" placeholder="例如：小明 / Amy">
+      </label>
+      <button id="createProfileBtn" class="btn btn-big">🥚 领一颗蛋，开始孵化！<span class="en">Get my egg</span></button>
+      <p id="profileMsg" class="msg"></p>
+    </div>
+  </section>
+
+  <!-- ===== Hatching ===== -->
+  <section id="screen-hatch" class="screen hidden">
+    <div class="card center">
+      <h2>🥚 你的蛋 <span class="en">Your egg</span></h2>
+      <div id="hatchStage" class="hatch-stage"></div>
+      <p id="hatchHint" class="hint">每颗蛋里都住着一只独一无二的小伙伴！<br><span class="en">Every egg holds a one-of-a-kind buddy!</span></p>
+      <div class="row">
+        <button id="rerollBtn" class="btn">🎲 换一颗 <span class="en">Re-roll</span> (<span id="rerollLeft">3</span>)</button>
+        <button id="crackBtn" class="btn btn-primary">✨ 就是它！敲开蛋壳 <span class="en">Hatch it!</span></button>
+      </div>
+      <div id="hatchForm" class="hidden">
+        <label class="lbl">给小伙伴起个名字 Name your buddy
+          <input id="buddyName" type="text" maxlength="10" placeholder="例如：团团">
+        </label>
+        <div class="lbl">选一个性格 Personality</div>
+        <div class="row" id="personalityRow">
+          <button class="btn chip pers" data-pers="元气">⚡ 元气 <span class="en">Energetic</span></button>
+          <button class="btn chip pers" data-pers="温柔">🌸 温柔 <span class="en">Gentle</span></button>
+          <button class="btn chip pers" data-pers="搞怪">😜 搞怪 <span class="en">Silly</span></button>
+        </div>
+        <button id="finishHatchBtn" class="btn btn-big btn-primary">🎉 完成，开始学习！<span class="en">Start learning</span></button>
+      </div>
+      <p id="hatchMsg" class="msg"></p>
+    </div>
+  </section>
+
+  <!-- ===== Main ===== -->
+  <section id="screen-main" class="screen hidden">
+    <header id="hud">
+      <div class="hud-row">
+        <div id="hudCompanion" class="hud-companion"></div>
+        <div class="hud-mid">
+          <div class="hud-name"><span id="hudBuddyName">伙伴</span> · <span id="hudStage" class="stage-badge">蛋</span></div>
+          <div class="xpbar"><div id="hudXPBar" class="xpfill"></div></div>
+          <div class="hud-xp"><span id="hudXPText">0 XP</span></div>
+        </div>
+        <div class="hud-right">
+          <div class="coin-box">⭐ <span id="hudCoins">0</span></div>
+          <div class="streak-box">🔥 <span id="hudStreak">0</span> 天</div>
+        </div>
+      </div>
+    </header>
+
+    <!-- HOME -->
+    <main id="view-home" class="view">
+      <div class="stage-card">
+        <div id="homeCompanion" class="big-companion"></div>
+        <div class="stage-info">
+          <div id="homeBuddyLine" class="buddy-line"></div>
+          <div id="homeTodayLine" class="hint"></div>
+          <button id="checkinBtn" class="btn btn-primary">📅 今日打卡 <span class="en">Check in today</span></button>
+        </div>
+      </div>
+      <div class="islands">
+        <button class="island isl-learn" data-goto="learn"><span class="isl-ico">📚</span><span class="isl-zh">学习岛</span><span class="isl-py">Xué xí dǎo</span><span class="isl-en">Learn Island</span></button>
+        <button class="island isl-grow" data-goto="grow"><span class="isl-ico">🌱</span><span class="isl-zh">成长乐园</span><span class="isl-py">Chéng zhǎng lè yuán</span><span class="isl-en">Growth Park</span></button>
+        <button class="island isl-tv" data-goto="tv"><span class="isl-ico">📺</span><span class="isl-zh">老师电视台</span><span class="isl-py">Lǎo shī diàn shì tái</span><span class="isl-en">Teacher TV</span></button>
+        <button class="island isl-chat" data-goto="chat"><span class="isl-ico">💬</span><span class="isl-zh">聊天岛</span><span class="isl-py">Liáo tiān dǎo</span><span class="isl-en">Chat Island</span></button>
+      </div>
+      <button class="parent-corner" data-goto="parent">👨‍👩‍👧 家长角 Jiā zhǎng jiǎo · Parent Corner ›</button>
+      <button id="switchProfileBtn" class="btn btn-ghost">🔄 切换档案 Switch profile</button>
+    </main>
+
+    <!-- LEARN -->
+    <main id="view-learn" class="view hidden">
+      <h2 class="view-title">📚 学习岛 <span class="en">Learn Island</span></h2>
+
+      <div class="card">
+        <h3>✅ 今日任务 <span class="en">Daily tasks</span></h3>
+        <ul id="taskList" class="task-list"></ul>
+      </div>
+
+      <div class="card">
+        <h3>🗂️ 词卡 <span class="en">Flashcards</span></h3>
+        <div class="row level-tabs">
+          <button class="btn chip lvtab" data-level="1">Level 1 入门</button>
+          <button class="btn chip lvtab" data-level="2">Level 2 进阶</button>
+          <button class="btn chip lvtab" data-level="3">Level 3 挑战</button>
+        </div>
+        <div class="flashcard">
+          <div id="fcCategory" class="fc-cat"></div>
+          <div id="fcHanzi" class="fc-hanzi">你好</div>
+          <div id="fcPinyin" class="fc-pinyin">nǐ hǎo</div>
+          <div id="fcEnglish" class="fc-english">hello</div>
+          <div id="fcState" class="fc-state"></div>
+        </div>
+        <div class="row">
+          <button id="fcPrev" class="btn">⬅ 上一张</button>
+          <button id="fcSpeak" class="btn">🔊 读一读</button>
+          <button id="fcNext" class="btn">下一张 ➡</button>
+        </div>
+        <button id="fcLearned" class="btn btn-primary btn-wide">✔ 我学会了 <span class="en">I learned it! +10⭐</span></button>
+        <p class="hint" id="fcProgress"></p>
+      </div>
+
+      <div class="card">
+        <h3>🧠 每日复习 <span class="en">Daily review</span></h3>
+        <div id="reviewArea">
+          <div class="flashcard mini">
+            <div id="rvHanzi" class="fc-hanzi"></div>
+            <div id="rvPinyin" class="fc-pinyin"></div>
+            <div id="rvEnglish" class="fc-english"></div>
+          </div>
+          <div class="row">
+            <button id="rvSpeak" class="btn">🔊 读一读</button>
+            <button id="rvForgot" class="btn btn-warn">😅 没记住 <span class="en">Forgot</span></button>
+            <button id="rvKnow" class="btn btn-primary">😎 记得 <span class="en">I remember</span></button>
+          </div>
+        </div>
+        <p id="reviewEmpty" class="hint hidden">复习队列空啦！学新词、游戏答错的词会自动进来。🎉<br><span class="en">All clear! New and missed words will appear here.</span></p>
+      </div>
+
+      <div class="card">
+        <h3>🎧 游戏一：听音选字 <span class="en">Listen &amp; pick</span></h3>
+        <p class="hint">听一听，选出正确的词。答对 +5 XP，答错的词进复习队列。</p>
+        <button id="lgSpeak" class="btn btn-primary">🔊 播放声音 Play</button>
+        <div id="lgOptions" class="options"></div>
+        <p id="lgFeedback" class="msg"></p>
+        <p class="hint">得分 Score：<span id="lgScore">0</span></p>
+      </div>
+
+      <div class="card">
+        <h3>🧩 游戏二：汉字拼音配对 <span class="en">Match hanzi &amp; pinyin</span></h3>
+        <div id="matchBoard" class="match-board"></div>
+        <p id="matchFeedback" class="msg"></p>
+        <button id="matchRestart" class="btn">🔄 再来一局 New round</button>
+      </div>
+
+      <div class="card">
+        <h3>👹 打怪闯关 <span class="en">Boss battle</span></h3>
+        <div class="boss-hp"><span>👹 词怪 Word Monster</span><div class="hpbar"><div id="bossHP" class="hpfill boss"></div></div></div>
+        <div class="boss-hp"><span>🛡️ 你和伙伴 You</span><div class="hpbar"><div id="playerHP" class="hpfill player"></div></div></div>
+        <p id="bossPrompt" class="hint">选出和拼音对应的汉字，打败词怪！答对打怪，连对3题暴击×2；答错会被反击，词进复习队列。</p>
+        <div id="bossOptions" class="options"></div>
+        <p id="bossFeedback" class="msg"></p>
+        <button id="bossStart" class="btn btn-primary">⚔️ 开始闯关 Start battle</button>
+      </div>
+
+      <div class="card">
+        <h3>📖 阅读小站 <span class="en">Reading</span></h3>
+        <div class="row level-tabs">
+          <button class="btn chip rdtab" data-level="1">Level 1</button>
+          <button class="btn chip rdtab" data-level="2">Level 2</button>
+          <button class="btn chip rdtab" data-level="3">Level 3</button>
+        </div>
+        <h4 id="readTitle"></h4>
+        <p class="hint">点一个字：听读音、看拼音。再点一次（或点⭐标记）：标成「不认识」，进回家练习。<br><span class="en">Tap a character to hear it. Tap again to mark it unknown.</span></p>
+        <div id="readText" class="read-text"></div>
+        <div id="readPinyinBar"></div>
+        <div class="row">
+          <button id="readSpeakAll" class="btn">🔊 朗读全文 Read all</button>
+          <button id="markModeBtn" class="btn">⭐ 标记模式：<span id="markModeState">关 Off</span></button>
+        </div>
+        <h4>🏠 回家练习 <span class="en">Practice at home</span></h4>
+        <div id="markedList" class="marked-list"></div>
+      </div>
+    </main>
+
+    <!-- GROW -->
+    <main id="view-grow" class="view hidden">
+      <h2 class="view-title">🌱 成长乐园 <span class="en">Growth Park</span></h2>
+      <div class="card center">
+        <div id="growCompanion" class="big-companion"></div>
+        <div id="growInfo" class="hint"></div>
+        <h3>🛤️ 六段成长路 <span class="en">Growth road</span></h3>
+        <div id="growthRoad" class="growth-road"></div>
+        <p class="hint">学习、复习、玩游戏都能攒 XP，XP 满了小伙伴就会进化！</p>
+      </div>
+      <div class="card">
+        <h3>⭐ 星星钱包 <span class="en">Star wallet</span></h3>
+        <p class="wallet-line">余额 Balance：⭐ <b id="walletCoins">0</b></p>
+        <p class="hint">星星只能靠学习赚到，不能买哦。</p>
+        <h3>🎁 礼物架 <span class="en">Gift shelf</span></h3>
+        <div id="giftShelf" class="gift-shelf"></div>
+      </div>
+      <div class="card">
+        <h3>🛍️ 装扮商店 <span class="en">Dress-up shop</span></h3>
+        <div id="shopGrid" class="shop-grid"></div>
+        <h3>🎒 我的背包 <span class="en">My items</span></h3>
+        <div id="inventoryList" class="inventory"></div>
+      </div>
+    </main>
+
+    <!-- TV -->
+    <main id="view-tv" class="view hidden">
+      <h2 class="view-title">📺 老师电视台 <span class="en">Teacher TV</span></h2>
+      <div class="card">
+        <div class="tv-frame">
+          <div class="tv-emoji">👩‍🏫</div>
+          <p>真人老师视频马上就来！<br><span class="en">Real teacher videos coming soon!</span></p>
+        </div>
+        <h3>🎬 试播小样：《老师的第一课》</h3>
+        <p class="hint">点任意一句跟读，或点「播放全部」一句一句听。<br><span class="en">Tap a line to hear it, or play all.</span></p>
+        <div id="tvLines" class="tv-lines"></div>
+        <button id="tvPlayAll" class="btn btn-primary btn-wide">▶ 播放全部 Play all</button>
+      </div>
+    </main>
+
+    <!-- CHAT -->
+    <main id="view-chat" class="view hidden">
+      <h2 class="view-title">💬 聊天岛 <span class="en">Chat Island</span></h2>
+      <div id="chatOff" class="card hidden"><p>聊天功能已被家长关闭。🔒<br><span class="en">Chat is turned off by a parent.</span></p></div>
+      <div id="chatOn">
+        <div class="card safety">🛡️ 安全小贴士：只用昵称和自己的小伙伴头像，不说真实姓名、学校和电话。<span class="en">Nicknames only — never share real names, schools or phone numbers.</span></div>
+
+        <div id="chatListView">
+          <div class="card">
+            <h3>💬 我的聊天 <span class="en">Chats</span></h3>
+            <div id="chatList" class="chat-list"></div>
+          </div>
+          <div class="card">
+            <h3>⚔️ 好友 PK <span class="en">Friend PK</span></h3>
+            <p class="hint">听音选字对决！赢了 +20⭐，答错的词自动进复习队列。</p>
+            <div id="pkArea"></div>
+            <button id="pkStart" class="btn btn-primary">⚔️ 随机好友 PK Start PK</button>
+            <h3>🏆 本周排行榜 <span class="en">Weekly leaderboard</span></h3>
+            <div id="leaderboard" class="leaderboard"></div>
+          </div>
+          <div class="card">
+            <h3>📌 留言板 <span class="en">Message board</span></h3>
+            <div id="boardList" class="board-list"></div>
+            <div class="row">
+              <input id="boardInput" type="text" maxlength="80" placeholder="写一句留言… Say something…">
+              <button id="boardPost" class="btn btn-primary">发布 Post</button>
+            </div>
+            <p id="boardMsg" class="msg"></p>
+          </div>
+        </div>
+
+        <div id="threadView" class="card hidden">
+          <button id="threadBack" class="btn btn-ghost">⬅ 返回 Back</button>
+          <h3 id="threadTitle"></h3>
+          <div id="threadMsgs" class="thread-msgs"></div>
+          <div id="sentencePanel" class="sentence-panel hidden"></div>
+          <div class="chat-input-row">
+            <button id="plusBtn" class="btn chip">＋ 句子卡</button>
+            <input id="chatInput" type="text" maxlength="80" placeholder="说中文…">
+            <button id="chatSend" class="btn btn-primary">发送 Send</button>
+          </div>
+          <p id="chatMsg" class="msg"></p>
+        </div>
+      </div>
+    </main>
+
+    <!-- PARENT -->
+    <main id="view-parent" class="view hidden">
+      <h2 class="view-title">👨‍👩‍👧 家长角 <span class="en">Parent Corner</span></h2>
+      <div class="card">
+        <h3>📊 学习报告 <span class="en">Learning report</span></h3>
+        <div id="parentReport" class="report"></div>
+      </div>
+      <div class="card">
+        <h3>💬 聊天开关 <span class="en">Chat switch</span></h3>
+        <p class="hint">聊天岛里孩子只用昵称和自己的小伙伴头像交流，不能发真实照片；系统会自动拦下电话号码等联系方式。您可以随时关闭聊天功能。</p>
+        <label class="switch-row"><input type="checkbox" id="chatToggle"> 开启聊天岛 Enable Chat Island</label>
+      </div>
+      <div class="card">
+        <h3>🗑️ 数据 <span class="en">Data</span></h3>
+        <p class="hint">所有学习数据只保存在这台设备的浏览器里（localStorage），不上传服务器。</p>
+        <button id="deleteProfileBtn" class="btn btn-warn">删除当前档案 Delete this profile</button>
+      </div>
+    </main>
+
+    <nav id="bottomNav">
+      <button data-goto="home" class="navbtn active"><span>🏠</span>首页<small>Shǒu yè · Home</small></button>
+      <button data-goto="learn" class="navbtn"><span>📚</span>学习岛<small>Learn</small></button>
+      <button data-goto="grow" class="navbtn"><span>🌱</span>成长<small>Growth</small></button>
+      <button data-goto="tv" class="navbtn"><span>📺</span>电视台<small>Teacher TV</small></button>
+      <button data-goto="chat" class="navbtn"><span>💬</span>聊天岛<small>Chat</small></button>
+    </nav>
+  </section>
+
+  <div id="toast" class="toast hidden"></div>
+</div>
+<script src="words.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
